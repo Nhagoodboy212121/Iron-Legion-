@@ -1,0 +1,1061 @@
+Y<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRON LEGION — Player Registration</title>
+  <!-- Favicon using the IRON LEGION emblem -->
+  <link rel="icon" type="image/jpeg" href="image_0a0ee3.jpg" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    // Configure Tailwind custom font & subtle sports palette
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            legion: {
+              950: '#0b1628',
+              900: '#0f1d35',
+              800: '#162b4d',
+              700: '#1e3a66',
+              600: '#2563eb',
+              500: '#3b82f6',
+              400: '#60a5fa',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            },
+            gold: {
+              500: '#d4af37',
+              400: '#c9a84c',
+              300: '#e5c76b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Smooth scrolling and subtle custom scrollbar for tables */
+    html {
+      scroll-behavior: smooth;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Hero / Header Section -->
+  <header class="bg-gradient-to-br from-legion-950 via-legion-900 to-legion-700 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <!-- Team Emblem (Circular Gold-Bordered Frame) -->
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#0b1628] border-2 border-[#d4af37]/80 ring-2 ring-[#c9a84c]/30 overflow-hidden shadow-lg shadow-black/40 shrink-0 flex items-center justify-center">
+            <img
+              src="image_0a0ee3.jpg"
+              alt="IRON LEGION Logo"
+              class="w-full h-full object-cover rounded-full"
+              onerror="this.onerror=null; this.src='https://placehold.co/160x160/0b1628/d4af37?text=IRON+LEGION';"
+            />
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#c9a84c]/40 text-[#e5c76b] text-xs font-semibold tracking-wider uppercase mb-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Season Registration Open
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+              IRON LEGION
+            </h1>
+            <p class="text-blue-100/80 text-sm sm:text-base mt-1">
+              Official Player Registration Portal &amp; Live Squad Roster
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="flex items-center gap-3 sm:gap-4">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-5 py-3 text-center min-w-[110px]">
+            <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
+            <div class="text-xs text-blue-200 font-medium uppercase tracking-wide">Registered</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-5 py-3 text-center min-w-[110px]">
+            <div id="stat-available" class="text-2xl sm:text-3xl font-extrabold text-emerald-300">99</div>
+            <div class="text-xs text-blue-200 font-medium uppercase tracking-wide">Numbers Left</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Toast / Notification Banner (used instead of alert()) -->
+    <div
+      id="notification"
+      role="status"
+      aria-live="polite"
+      class="hidden rounded-2xl p-4 border shadow-sm transition-all duration-300 flex items-start gap-3"
+    >
+      <div id="notification-icon" class="shrink-0 mt-0.5"></div>
+      <div class="flex-1">
+        <h3 id="notification-title" class="text-sm font-bold"></h3>
+        <p id="notification-message" class="text-sm mt-0.5"></p>
+      </div>
+      <button
+        type="button"
+        id="notification-close"
+        class="p-1 rounded-lg hover:bg-black/5 transition"
+        aria-label="Close notification"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Layout Grid: Form + Live Roster -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+
+      <!-- Registration Form Card -->
+      <section class="xl:col-span-5 bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-legion-50 border-b border-blue-100 px-6 py-5 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-legion-900">Player Information</h2>
+            <p class="text-xs text-slate-600 mt-0.5">All fields marked with <span class="text-red-500 font-semibold">*</span> are required.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-legion-600 text-white text-xs font-bold tracking-wide">
+            NEW PLAYER
+          </span>
+        </div>
+
+        <form id="registration-form" novalidate class="p-6 space-y-5">
+
+          <!-- Full Name -->
+          <div>
+            <label for="name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Full Name <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              placeholder="Player Name"
+              required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+            />
+            <p id="error-name" class="hidden text-xs text-red-600 mt-1"></p>
+          </div>
+
+          <!-- Jersey Number & Shirt Size -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label for="number" class="block text-sm font-semibold text-slate-700">
+                  Player Number <span class="text-red-500">*</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    id="next-available-btn"
+                    class="text-[11px] font-semibold text-legion-700 hover:text-legion-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-md transition cursor-pointer"
+                    title="Fill next free jersey number"
+                  >
+                    Next #1
+                  </button>
+                  <button
+                    type="button"
+                    id="toggle-grid-btn"
+                    class="text-[11px] font-semibold text-amber-800 hover:text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-md transition cursor-pointer"
+                    aria-expanded="false"
+                    aria-controls="number-picker-popover"
+                  >
+                    Grid
+                  </button>
+                </div>
+              </div>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="number"
+                  name="number"
+                  min="1"
+                  max="99"
+                  step="1"
+                  placeholder="1 - 99"
+                  required
+                  class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+                />
+                <!-- Quick-pick 1-99 Number Grid Popover -->
+                <div
+                  id="number-picker-popover"
+                  class="hidden absolute left-0 right-0 top-full mt-2 z-30 bg-white border border-slate-200 rounded-2xl shadow-xl p-3"
+                >
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-700">Quick Pick (1–99)</span>
+                    <div class="flex items-center gap-2 text-[10px] font-medium text-slate-500">
+                      <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-legion-600"></span>Free</span>
+                      <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-300"></span>Locked</span>
+                    </div>
+                  </div>
+                  <div id="number-grid" class="grid grid-cols-10 gap-1 max-h-44 overflow-y-auto custom-scroll pr-0.5"></div>
+                </div>
+              </div>
+              <p id="error-number" class="hidden text-xs text-red-600 mt-1"></p>
+              <!-- Taken Numbers Strip -->
+              <div class="mt-2 flex flex-wrap items-center gap-1.5" id="taken-numbers-strip">
+                <span class="text-[11px] font-semibold text-slate-500">Taken:</span>
+                <span id="taken-numbers-list" class="text-[11px] text-emerald-700 font-medium">All numbers 1–99 available</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="size" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Shirt Size <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="size"
+                name="size"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+              >
+                <option value="" disabled selected>Select</option>
+                <option value="S">S</option>
+                <option value="M">M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
+                <option value="2XL">2XL</option>
+                <option value="3XL">3XL</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Role / Position & Gender -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="role" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Role / Position <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="role"
+                name="role"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+              >
+                <option value="" disabled selected>Select</option>
+                <option value="CF">CF (Center Forward)</option>
+                <option value="CMF">CMF (Central Midfielder)</option>
+                <option value="AMF">AMF (Attacking Midfielder)</option>
+                <option value="DMF">DMF (Defensive Midfielder)</option>
+                <option value="CB">CB (Center Back)</option>
+                <option value="LB">LB (Left Back)</option>
+                <option value="RB">RB (Right Back)</option>
+                <option value="GK">GK (Goalkeeper)</option>
+                <option value="LWF">LWF (Left Wing Forward)</option>
+                <option value="RWF">RWF (Right Wing Forward)</option>
+                <option value="Other">Other</option>
+              </select>
+              <p id="error-role" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <div>
+              <label for="gender" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Gender <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="gender"
+                name="gender"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+              >
+                <option value="" disabled selected>Select</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+              <p id="error-gender" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Email & Password -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Email <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="enter email"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+              />
+              <p id="error-email" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <div>
+              <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Password <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter Password"
+                required
+                minlength="6"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+              />
+              <p id="error-password" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Phone Number -->
+          <div>
+            <label for="phone" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Phone Number <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              placeholder="Enter phone number"
+              required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+            />
+            <p id="error-phone" class="hidden text-xs text-red-600 mt-1"></p>
+          </div>
+
+          <!-- Country (datalist) & Date of Birth -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="country" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Country <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="country"
+                name="country"
+                list="countries"
+                placeholder="Select or type country"
+                autocomplete="country-name"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+              />
+              <datalist id="countries">
+                <option value="Cambodia"></option>
+                <option value="Japan"></option>
+                <option value="Korea"></option>
+                <option value="China"></option>
+                <option value="India"></option>
+                <option value="Canada"></option>
+                <option value="Other"></option>
+              </datalist>
+              <p id="error-country" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <div>
+              <label for="dob" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Date of Birth <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="date"
+                id="dob"
+                name="dob"
+                required
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+              />
+              <p id="error-dob" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <button
+              type="submit"
+              id="submit-btn"
+              class="flex-1 bg-legion-600 hover:bg-legion-700 active:scale-[0.99] text-white font-bold py-3 px-6 rounded-xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Submit
+            </button>
+            <button
+              type="reset"
+              id="reset-btn"
+              class="sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 px-5 rounded-xl transition cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Live Registered Players Roster Card -->
+      <section class="xl:col-span-7 bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+        <div class="bg-legion-50 border-b border-blue-100 px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-legion-900">Registered Players Roster</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Live squad list saved automatically in your browser.</p>
+          </div>
+
+          <!-- Search Filter -->
+          <div class="relative w-full sm:w-64">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Search name, #, role..."
+              class="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-legion-500 focus:border-legion-500 transition"
+            />
+          </div>
+        </div>
+
+        <!-- Responsive Table Container -->
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 font-semibold">
+                <th class="px-5 py-3.5">#</th>
+                <th class="px-5 py-3.5">Player</th>
+                <th class="px-5 py-3.5">Role</th>
+                <th class="px-5 py-3.5">Size</th>
+                <th class="px-5 py-3.5">Country</th>
+                <th class="px-5 py-3.5">Contact</th>
+                <th class="px-5 py-3.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Rows injected dynamically via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden py-14 px-6 text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-legion-50 text-legion-600 flex items-center justify-center mb-3">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-4-4h-1m-4 6H3v-2a4 4 0 014-4h6m0 6v-2a4 4 0 00-4-4H7m10-4a4 4 0 11-8 0 4 4 0 018 0zm6 2a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-slate-800">No players found</h3>
+          <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
+            Register your first player using the form to build the IRON LEGION squad roster.
+          </p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2.5">
+        <img
+          src="image_0a0ee3.jpg"
+          alt="IRON LEGION"
+          class="w-7 h-7 rounded-full object-cover border border-[#d4af37]/70 bg-[#0b1628]"
+          onerror="this.onerror=null; this.src='https://placehold.co/56x56/0b1628/d4af37?text=IRON+LEGION';"
+        />
+        <p class="font-medium text-slate-700">&copy; 2026 IRON LEGION Football Club. All rights reserved.</p>
+      </div>
+      <p>Data is stored locally in your browser via <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">localStorage</code>.</p>
+    </div>
+  </footer>
+
+  <!-- Custom Delete Confirmation Modal (avoids confirm()) -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 animate-fadeIn">
+      <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">Remove Player?</h3>
+      <p id="delete-modal-text" class="text-sm text-slate-600 mt-1">
+        Are you sure you want to remove this player from the roster?
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          id="cancel-delete-btn"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          id="confirm-delete-btn"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition cursor-pointer"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'iron_legion_players_v1';
+
+      // DOM Elements
+      const form = document.getElementById('registration-form');
+      const resetBtn = document.getElementById('reset-btn');
+      const rosterTbody = document.getElementById('roster-tbody');
+      const emptyState = document.getElementById('empty-state');
+      const searchInput = document.getElementById('search-input');
+      const statTotal = document.getElementById('stat-total');
+      const statAvailable = document.getElementById('stat-available');
+      const numberInput = document.getElementById('number');
+      const submitBtn = document.getElementById('submit-btn');
+      const nextAvailableBtn = document.getElementById('next-available-btn');
+      const toggleGridBtn = document.getElementById('toggle-grid-btn');
+      const numberPickerPopover = document.getElementById('number-picker-popover');
+      const numberGrid = document.getElementById('number-grid');
+      const takenNumbersList = document.getElementById('taken-numbers-list');
+
+      // Notification elements
+      const notification = document.getElementById('notification');
+      const notificationIcon = document.getElementById('notification-icon');
+      const notificationTitle = document.getElementById('notification-title');
+      const notificationMessage = document.getElementById('notification-message');
+      const notificationClose = document.getElementById('notification-close');
+
+      // Delete modal elements
+      const deleteModal = document.getElementById('delete-modal');
+      const deleteModalText = document.getElementById('delete-modal-text');
+      const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+      const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+
+      let players = loadPlayers();
+      let pendingDeleteId = null;
+      let editingPlayerId = null;
+      let toastTimer = null;
+
+      /**
+       * Normalize a jersey number to an integer between 1 and 99, or null if invalid.
+       */
+      function normalizeJerseyNumber(raw) {
+        if (raw === '' || raw === null || raw === undefined) return null;
+        const trimmed = String(raw).trim();
+        if (!/^\d+$/.test(trimmed)) return null;
+        const num = Number(trimmed);
+        return Number.isInteger(num) && num >= 1 && num <= 99 ? num : null;
+      }
+
+      /**
+       * Return a Set of locked jersey numbers from the roster, optionally excluding one player ID (for edit mode).
+       */
+      function getTakenNumbersSet(excludeId = null) {
+        const set = new Set();
+        for (const p of players) {
+          if (excludeId && p.id === excludeId) continue;
+          const n = normalizeJerseyNumber(p.number);
+          if (n !== null) set.add(n);
+        }
+        return set;
+      }
+
+      /**
+       * Find the lowest available jersey number (1-99).
+       */
+      function getNextAvailableNumber(excludeId = null) {
+        const taken = getTakenNumbersSet(excludeId);
+        for (let n = 1; n <= 99; n++) {
+          if (!taken.has(n)) return n;
+        }
+        return null;
+      }
+
+      /**
+       * Update Taken Numbers strip, Next Available button, and 1-99 quick-pick grid.
+       */
+      function syncNumberAvailabilityUI() {
+        const takenSet = getTakenNumbersSet(editingPlayerId);
+        const sortedTaken = Array.from(takenSet).sort((a, b) => a - b);
+        const nextNum = getNextAvailableNumber(editingPlayerId);
+
+        nextAvailableBtn.textContent = nextNum ? `Next #${nextNum}` : 'Full';
+        nextAvailableBtn.disabled = nextNum === null;
+
+        if (sortedTaken.length === 0) {
+          takenNumbersList.className = 'text-[11px] text-emerald-700 font-medium';
+          takenNumbersList.textContent = 'All numbers 1–99 available';
+        } else {
+          takenNumbersList.className = 'inline-flex flex-wrap gap-1';
+          takenNumbersList.innerHTML = sortedTaken
+            .map(
+              (n) =>
+                `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold line-through">#${n}</span>`
+            )
+            .join('');
+        }
+
+        const currentNum = normalizeJerseyNumber(numberInput.value);
+        numberGrid.innerHTML = Array.from({ length: 99 }, (_, idx) => idx + 1)
+          .map((n) => {
+            const isTaken = takenSet.has(n);
+            const isSelected = currentNum === n && !isTaken;
+            const classes = isTaken
+              ? 'bg-red-50 text-red-300 border-red-100 line-through cursor-not-allowed'
+              : isSelected
+              ? 'bg-legion-900 text-white border-legion-900 font-bold cursor-pointer'
+              : 'bg-slate-50 hover:bg-blue-100 text-slate-700 border-slate-200 font-semibold cursor-pointer';
+            return `<button type="button" data-pick-number="${n}" ${
+              isTaken ? 'disabled aria-disabled="true" title="Locked (already taken)"' : `title="Pick #${n}"`
+            } class="h-7 rounded-md border text-[11px] transition ${classes}">${n}</button>`;
+          })
+          .join('');
+
+        validateJerseyNumberLive();
+      }
+
+      /**
+       * Live check on the jersey number input to block already-taken numbers immediately.
+       */
+      function validateJerseyNumberLive() {
+        const raw = numberInput.value.trim();
+        const errEl = document.getElementById('error-number');
+        const takenSet = getTakenNumbersSet(editingPlayerId);
+
+        if (!raw) {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+          numberInput.classList.remove('border-red-500', 'focus:ring-red-500');
+          submitBtn.disabled = false;
+          return true;
+        }
+
+        const num = normalizeJerseyNumber(raw);
+        if (num === null) {
+          setFieldError('number', 'Jersey number must be a whole number between 1 and 99.');
+          submitBtn.disabled = true;
+          return false;
+        }
+
+        if (takenSet.has(num)) {
+          const owner = players.find(
+            (p) => p.id !== editingPlayerId && normalizeJerseyNumber(p.number) === num
+          );
+          const ownerLabel = owner ? ` by ${escapeHTML(owner.name)}` : '';
+          errEl.innerHTML = `Jersey #${num} is locked (already taken${ownerLabel}). Choose another number.`;
+          errEl.classList.remove('hidden');
+          numberInput.classList.add('border-red-500', 'focus:ring-red-500');
+          submitBtn.disabled = true;
+          return false;
+        }
+
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+        numberInput.classList.remove('border-red-500', 'focus:ring-red-500');
+        submitBtn.disabled = false;
+        return true;
+      }
+      }
+
+      /**
+       * Save players array to localStorage safely.
+       */
+      function savePlayers() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+        } catch (err) {
+          console.error('Failed to save players to localStorage:', err);
+        }
+      }
+
+      /**
+       * Escape HTML special characters to prevent XSS in rendered table rows.
+       */
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      /**
+       * Display a styled notification banner (success or error).
+       */
+      function showNotification(type, title, message) {
+        clearTimeout(toastTimer);
+        notification.classList.remove(
+          'hidden',
+          'bg-emerald-50',
+          'border-emerald-200',
+          'text-emerald-900',
+          'bg-red-50',
+          'border-red-200',
+          'text-red-900'
+        );
+
+        if (type === 'success') {
+          notification.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          notificationIcon.innerHTML =
+            '<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+        } else {
+          notification.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+          notificationIcon.innerHTML =
+            '<svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 3a9 9 0 110 18 9 9 0 010-18z"/></svg>';
+        }
+
+        notificationTitle.textContent = title;
+        notificationMessage.textContent = message;
+
+        toastTimer = setTimeout(() => {
+          notification.classList.add('hidden');
+        }, 5000);
+      }
+
+      notificationClose.addEventListener('click', () => {
+        notification.classList.add('hidden');
+      });
+
+      /**
+       * Clear inline validation messages.
+       */
+      function clearErrors() {
+        const errorIds = ['name', 'number', 'size', 'role', 'gender', 'email', 'password', 'phone', 'country', 'dob'];
+        errorIds.forEach((field) => {
+          const el = document.getElementById(`error-${field}`);
+          const input = document.getElementById(field);
+          if (el) {
+            el.textContent = '';
+            el.classList.add('hidden');
+          }
+          if (input) {
+            input.classList.remove('border-red-500', 'focus:ring-red-500');
+          }
+        });
+      }
+
+      /**
+       * Display an inline error message for a specific form field.
+       */
+      function setFieldError(field, message) {
+        const el = document.getElementById(`error-${field}`);
+        const input = document.getElementById(field);
+        if (el) {
+          el.textContent = message;
+          el.classList.remove('hidden');
+        }
+        if (input) {
+          input.classList.add('border-red-500', 'focus:ring-red-500');
+        }
+      }
+
+      /**
+       * Validate form inputs and prevent duplicate jersey numbers.
+       */
+        const num = normalizeJerseyNumber(data.number);
+        if (num === null) {
+          setFieldError('number', 'Jersey number must be a whole number between 1 and 99.');
+          isValid = false;
+        } else if (getTakenNumbersSet(editingPlayerId).has(num)) {
+          setFieldError('number', `Jersey #${num} is locked and already taken. Choose another number.`);
+          isValid = false;
+        }
+
+        const num = Number(data.number);
+        if (!data.number || !Number.isInteger(num) || num < 1 || num > 99) {
+          setFieldError('number', 'Jersey number must be a whole number between 1 and 99.');
+          isValid = false;
+        } else if (players.some((p) => Number(p.number) === num)) {
+          setFieldError('number', `Jersey #${num} is already taken. Choose another number.`);
+          isValid = false;
+        }
+
+        if (!data.size) {
+          setFieldError('size', 'Please select a shirt size.');
+          isValid = false;
+        }
+
+        if (!data.role) {
+          setFieldError('role', 'Please select a role / position.');
+          isValid = false;
+        }
+
+        if (!data.gender) {
+          setFieldError('gender', 'Please select a gender.');
+          isValid = false;
+        }
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(data.email)) {
+          setFieldError('email', 'Please enter a valid email address.');
+          isValid = false;
+        }
+
+        if (!data.password || data.password.length < 6) {
+          setFieldError('password', 'Password must be at least 6 characters long.');
+          isValid = false;
+        }
+
+        if (!data.phone || data.phone.length < 7) {
+          setFieldError('phone', 'Please enter a valid phone number.');
+          isValid = false;
+        }
+
+        if (!data.country) {
+          setFieldError('country', 'Please select or enter a country.');
+          isValid = false;
+        }
+
+        if (!data.dob) {
+          setFieldError('dob', 'Please select a date of birth.');
+          isValid = false;
+        }
+
+        return isValid;
+      }
+
+      /**
+       * Render the registered players roster table and update header stats.
+       */
+      function renderRoster() {
+        const query = searchInput.value.trim().toLowerCase();
+
+        // Sort players by jersey number ascending
+        const sorted = [...players].sort((a, b) => Number(a.number) - Number(b.number));
+
+        const filtered = query
+          ? sorted.filter(
+              (p) =>
+                p.name.toLowerCase().includes(query) ||
+                String(p.number).includes(query) ||
+                p.role.toLowerCase().includes(query) ||
+                p.country.toLowerCase().includes(query)
+            )
+          : sorted;
+
+        // Update header counters
+        statTotal.textContent = String(players.length);
+        statAvailable.textContent = String(Math.max(0, 99 - getTakenNumbersSet().size));
+        syncNumberAvailabilityUI();
+        if (filtered.length === 0) {
+          rosterTbody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        rosterTbody.innerHTML = filtered
+          .map(
+            (player) => `
+          <tr class="hover:bg-blue-50/40 transition">
+            <td class="px-5 py-4 whitespace-nowrap">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-legion-900 text-white font-extrabold text-sm shadow-sm">
+                ${escapeHTML(player.number)}
+              </span>
+            </td>
+            <td class="px-5 py-4">
+              <div class="font-bold text-slate-900">${escapeHTML(player.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHTML(player.gender)} &bull; DOB: ${escapeHTML(player.dob)}</div>
+            </td>
+            <td class="px-5 py-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-legion-800">
+                ${escapeHTML(player.role)}
+              </span>
+            </td>
+            <td class="px-5 py-4 whitespace-nowrap font-semibold text-slate-700">
+              ${escapeHTML(player.size)}
+            </td>
+            <td class="px-5 py-4 whitespace-nowrap text-slate-700">
+              ${escapeHTML(player.country)}
+            </td>
+            <td class="px-5 py-4">
+              <div class="text-xs text-slate-700 font-medium">${escapeHTML(player.email)}</div>
+              <div class="text-xs text-slate-500">${escapeHTML(player.phone)}</div>
+            </td>
+            <td class="px-5 py-4 whitespace-nowrap text-right">
+              <button
+                type="button"
+                data-delete-id="${escapeHTML(player.id)}"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                Delete
+              </button>
+            </td>
+          </tr>
+        `
+          )
+          .join('');
+      }
+
+      /**
+       * Handle form submission.
+       */
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const data = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          name: document.getElementById('name').value.trim(),
+          number: document.getElementById('number').value.trim(),
+          size: document.getElementById('size').value,
+          role: document.getElementById('role').value,
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value,
+          phone: document.getElementById('phone').value.trim(),
+          country: document.getElementById('country').value.trim(),
+          dob: document.getElementById('dob').value,
+          gender: document.getElementById('gender').value,
+        };
+
+        if (!validateForm(data)) {
+          showNotification(
+            'error',
+            'Please check the form',
+            'Fix the highlighted fields before submitting.'
+          );
+          return;
+        }
+
+        // Do not store plain-text password in the visible roster record
+        const { password, ...safePlayerRecord } = data;
+        safePlayerRecord.number = normalizeJerseyNumber(data.number);
+
+        if (editingPlayerId) {
+          players = players.map((p) => (p.id === editingPlayerId ? { ...p, ...safePlayerRecord, id: editingPlayerId } : p));
+          editingPlayerId = null;
+        } else {
+          players.push(safePlayerRecord);
+        }
+        savePlayers();
+        renderRoster();
+        form.reset();
+        clearErrors();
+        submitBtn.disabled = false;
+      nextAvailableBtn.addEventListener('click', () => {
+        const nextNum = getNextAvailableNumber(editingPlayerId);
+        if (!nextNum) {
+          showNotification('error', 'Roster Full', 'All jersey numbers 1–99 are currently locked.');
+          return;
+        }
+        numberInput.value = String(nextNum);
+        syncNumberAvailabilityUI();
+        numberInput.focus();
+      });
+
+      toggleGridBtn.addEventListener('click', () => {
+        const isHidden = numberPickerPopover.classList.contains('hidden');
+        numberPickerPopover.classList.toggle('hidden', !isHidden);
+        toggleGridBtn.setAttribute('aria-expanded', String(isHidden));
+      });
+
+      numberGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-pick-number]');
+        if (!btn || btn.disabled) return;
+        numberInput.value = btn.getAttribute('data-pick-number');
+        numberPickerPopover.classList.add('hidden');
+        toggleGridBtn.setAttribute('aria-expanded', 'false');
+        syncNumberAvailabilityUI();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!numberPickerPopover.contains(e.target) && !toggleGridBtn.contains(e.target)) {
+          numberPickerPopover.classList.add('hidden');
+          toggleGridBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      ['input', 'change', 'blur'].forEach((evt) => {
+        numberInput.addEventListener(evt, validateJerseyNumberLive);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        editingPlayerId = null;
+        clearErrors();
+        submitBtn.disabled = false;
+        setTimeout(syncNumberAvailabilityUI, 0);
+      });
+
+      searchInput.addEventListener('input', renderRoster);
+
+      // Delegate delete button clicks
+      rosterTbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-delete-id]');
+        if (!btn) return;
+
+        const id = btn.getAttribute('data-delete-id');
+        const target = players.find((p) => p.id === id);
+        if (!target) return;
+
+        pendingDeleteId = id;
+        deleteModalText.textContent = `Are you sure you want to remove ${target.name} (#${target.number}) from the IRON LEGION roster?`;
+        deleteModal.classList.remove('hidden');
+      });
+
+      cancelDeleteBtn.addEventListener('click', () => {
+        pendingDeleteId = null;
+        deleteModal.classList.add('hidden');
+      });
+
+      confirmDeleteBtn.addEventListener('click', () => {
+        if (!pendingDeleteId) return;
+        const removed = players.find((p) => p.id === pendingDeleteId);
+        players = players.filter((p) => p.id !== pendingDeleteId);
+        savePlayers();
+        renderRoster();
+        pendingDeleteId = null;
+        deleteModal.classList.add('hidden');
+
+        if (removed) {
+          syncNumberAvailabilityUI();
+          showNotification(
+            'success',
+            'Player Removed',
+            `${removed.name} (#${removed.number}) has been removed and jersey #${removed.number} is now available.`
+          );
+        }
+      });
+
+      // Close modal on backdrop click
+      deleteModal.addEventListener('click', (e) => {
+        if (e.target === deleteModal) {
+          pendingDeleteId = null;
+          deleteModal.classList.add('hidden');
+        }
+      });
+
+      // Initial render
+      renderRoster();
+    })();
+  </script>
+</body>
+</html>
